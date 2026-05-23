@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tonton Video & Live Chat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --yt-chat-bg: #ffffff;
+            --yt-chat-border: #e5e7eb;
+            --yt-text-main: #0f172a;
+            --yt-text-muted: #64748b;
+            --yt-line-color: #cbd5e1;
+        }
+
+        body {
+            background: #f8fafc;
+            padding-top: 20px;
+            padding-bottom: 24px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* --- HEADER NAVBAR ATAS --- */
+        .top-navbar-yt {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            margin-bottom: 15px;
+        }
+
+        .btn-back-yt {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            color: var(--yt-text-main);
+            font-size: 1.2rem;
+            text-decoration: none;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .btn-back-yt:hover {
+            background: #f1f5f9;
+            color: #1d4ed8;
+            transform: scale(1.05);
+        }
+
+        .bg-card-custom {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            padding: 20px;
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- PANELS LIKE YOUTUBE LIVE CHAT --- */
+        .chat-sidebar {
+            display: flex;
+            flex-direction: column;
+            background: var(--yt-chat-bg);
+            border: 1px solid var(--yt-chat-border);
+            border-radius: 16px;
+            height: 100%;
+            min-height: 480px;
+            max-height: 580px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .chat-header-yt {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--yt-chat-border);
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafafa;
+        }
+
+        .chat-box-yt {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* --- MESSAGE ITEM STYLE --- */
+        .msg-container-block {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .msg-row-yt {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.88rem;
+            line-height: 1.4;
+            position: relative;
+            padding: 2px 0;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .msg-time-yt {
+            font-size: 0.75rem;
+            color: var(--yt-text-muted);
+            flex-shrink: 0;
+            margin-top: 2px;
+            min-width: 34px;
+        }
+
+        .msg-avatar-yt {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #6366f1;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .msg-body-yt {
+            word-break: break-word;
+            color: var(--yt-text-main);
+        }
+
+        .msg-user-yt {
+            font-weight: 700;
+            color: #475569;
+            margin-right: 6px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .msg-user-yt:hover {
+            text-decoration: underline;
+            color: #2563eb;
+        }
+
+        /* --- TOMBOL LIHAT BALASAN ALA YOUTUBE --- */
+        .btn-toggle-replies {
+            background: none;
+            border: none;
+            color: #065fd4;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 2px 0 2px 44px;
+            text-align: left;
+            cursor: pointer;
+            outline: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-toggle-replies:hover {
+            color: #04459c;
+        }
+
+        /* Container khusus untuk menampung balasan agar bisa disembunyikan */
+        .replies-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .replies-wrapper.d-none {
+            display: none !important;
+        }
+
+        /* --- GAYA BALASAN KHUSUS --- */
+        .msg-row-yt.is-reply {
+            margin-left: 44px;
+        }
+
+        /* Garis Vertikal Penghubung */
+        .msg-row-yt.is-reply::before {
+            content: "";
+            position: absolute;
+            left: -23px;
+            top: -24px;
+            width: 3.5px;
+            height: calc(100% + 24px);
+            background: var(--yt-line-color);
+            z-index: 1;
+            border-radius: 1px;
+        }
+
+        .msg-row-yt.is-reply::after {
+            content: "";
+            position: absolute;
+            left: -23px;
+            top: 14px;
+            width: 13px;
+            height: 3.5px;
+            background: var(--yt-line-color);
+            z-index: 1;
+            border-radius: 1px;
+        }
+
+        .replies-wrapper .msg-row-yt.is-reply:last-child::before {
+            height: 38px;
+        }
+
+        .reply-tag {
+            color: #1d4ed8;
+            font-weight: 600;
+            background: rgba(29, 78, 216, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 6px;
+        }
+
+        .msg-row-yt.is-me .msg-user-yt {
+            color: #1d4ed8;
+        }
+
+        .msg-row-yt.is-me .msg-avatar-yt {
+            background: #1d4ed8;
+        }
+
+        /* --- INTERFACE INPUT --- */
+        .chat-footer-yt {
+            padding: 14px 16px;
+            border-top: 1px solid var(--yt-chat-border);
+            background: #fdfdfd;
+            position: relative;
+        }
+
+        .reply-preview-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            border-left: 3px solid #3b82f6;
+        }
+
+        .input-container-yt {
+            position: relative;
+            background: #f1f5f9;
+            border-radius: 20px;
+            padding: 4px 12px;
+            display: flex;
+            align-items: center;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .input-container-yt:focus-within {
+            background: #fff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .input-yt {
+            flex: 1;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.9rem;
+            padding: 6px 4px;
+            color: var(--yt-text-main);
+        }
+
+        .btn-send-yt {
+            background: none;
+            border: none;
+            color: #3b82f6;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 4px 8px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-send-yt:disabled {
+            color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 991px) {
+            .chat-sidebar {
+                margin-top: 20px;
+                min-height: 400px;
+                height: 450px;
+            }
+        }
+
+        /* --- LOCK SCREEN SCROLL KHUSUS DESKTOP --- */
+        @media (min-width: 992px) {
+
+            html,
+            body {
+                margin: 0;
+                padding-top: 10px;
+                height: 100vh;
+                overflow: hidden;
+            }
+
+            .container-fluid {
+                height: calc(100vh - 80px);
+                display: flex;
+                flex-direction: column;
+            }
+
+            .container-fluid>.row.g-4 {
+                flex: 1;
+                height: 100%;
+                align-items: stretch;
+            }
+
+            .col-lg-8,
+            .col-lg-4,
+            .col-xl-9,
+            .col-xl-3 {
+                height: 100%;
+            }
+
+            .bg-card-custom {
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .video-wrapper {
+                flex: 1;
+                padding-bottom: 0;
+                height: 100%;
+                min-height: 0;
+            }
+
+            .chat-sidebar {
+                height: 100%;
+                max-height: 100% !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container-fluid px-md-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="top-navbar-yt">
+                    <a href="index.html" class="btn-back-yt" title="Kembali ke Beranda">←</a>
+                    <span class="ms-3 text-muted small fw-bold text-uppercase"
+                        style="letter-spacing: 1px;">Kembali</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8 col-xl-9">
+                <div class="bg-card-custom shadow-sm">
+                    <h4 id="videoTitleDisplay" class="fw-bold mb-3">Memuat Judul Video...</h4>
+                    <div id="videoContainer" class="video-wrapper"></div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-xl-3">
+                <div class="chat-sidebar">
+                    <div class="chat-header-yt">
+                        <span>💬 Obrolan Langsung</span>
+                        <a href="pengaturan.html" class="text-decoration-none small text-muted">⚙️ Profil</a>
+                    </div>
+
+                    <div id="chatBoxYt" class="chat-box-yt">
+                        <p class="text-center text-muted my-auto" id="chatLoading">Menghubungkan ke enkripsi obrolan...
+                        </p>
+                    </div>
+
+                    <div class="chat-footer-yt">
+                        <div id="replyPreview" class="reply-preview-bar d-none">
+                            <span>Membalas <b id="replyTargetUser">@user</b></span>
+                            <button type="button" id="btnCancelReply" class="btn-close"
+                                style="font-size:0.65rem;"></button>
+                        </div>
+
+                        <form id="chatFormYt">
+                            <div class="input-container-yt">
+                                <input type="text" id="chatInputYt" class="input-yt"
+                                    placeholder="Mengautentikasi keamanan..." required disabled autocomplete="off">
+                                <button type="submit" id="btnSendYt" class="btn-send-yt" disabled>Kirim</button>
+                            </div>
+                            <div id="charCounter" class="text-end text-muted d-none"
+                                style="font-size: 0.7rem; margin-top: 4px; padding-right: 8px;">0/200</div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getDatabase, ref, push, onChildAdded, remove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBy4tVdO0cszpzzdLVTyc8HLJoi1UUEbuA",
+            authDomain: "chat-56520.firebaseapp.com",
+            databaseURL: "https://chat-56520-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "chat-56520",
+            storageBucket: "chat-56520.firebasestorage.app",
+            messagingSenderId: "286193474713",
+            appId: "1:286193474713:web:8efc61cd811d147af56c08",
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const videoTitle = urlParams.get('title') || 'Video Tanpa Judul';
+        const videoUrlRaw = urlParams.get('url');
+        const videoUrl = videoUrlRaw ? decodeURIComponent(videoUrlRaw) : null;
+
+        document.getElementById('videoTitleDisplay').textContent = decodeURIComponent(videoTitle);
+
+        const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\\s]{11})/i;
+        const match = videoUrl ? videoUrl.match(regExp) : null;
+        const videoId = (match && match[1]) ? match[1] : encodeURIComponent(videoTitle).replace(/\./g, '_');
+
+        const chatRef = ref(db, 'chats/' + videoId);
+
+        function getEmbedUrl(url) {
+            if (!url) return "";
+            if (match && match[1].length === 11) {
+                return `https://www.youtube-nocookie.com/embed/${match[1]}?autoplay=0&rel=0`;
+            }
+            return url;
+        }
+
+        if (videoUrl) {
+            document.getElementById('videoContainer').innerHTML = `
+                <iframe src="${getEmbedUrl(videoUrl)}" frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+                </iframe>`;
+        }
+
+        // --- UI & LOGIKA CHAT ---
+        const chatBoxYt = document.getElementById('chatBoxYt');
+        const chatFormYt = document.getElementById('chatFormYt');
+        const chatInputYt = document.getElementById('chatInputYt');
+        const btnSendYt = document.getElementById('btnSendYt');
+        const chatLoading = document.getElementById('chatLoading');
+        const charCounter = document.getElementById('charCounter');
+
+        const replyPreview = document.getElementById('replyPreview');
+        const replyTargetUser = document.getElementById('replyTargetUser');
+        const btnCancelReply = document.getElementById('btnCancelReply');
+
+        let isListening = false;
+        let myUsername = "Sistem";
+        let activeReplyUser = null;
+        let activeReplyId = null;
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return text.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        window.setReplyTarget = function (username, chatId) {
+            if (!auth.currentUser) return;
+            activeReplyUser = username;
+            activeReplyId = chatId;
+            replyTargetUser.textContent = "@" + username;
+            replyPreview.classList.remove('d-none');
+            chatInputYt.placeholder = `Balas @${username}...`;
+            chatInputYt.focus();
+        }
+
+        window.toggleRepliesVisibility = function (chatId) {
+            const wrapper = document.getElementById('replies-wrapper-' + chatId);
+            const btn = document.getElementById('btn-toggle-' + chatId);
+            if (!wrapper || !btn) return;
+
+            if (wrapper.classList.contains('d-none')) {
+                wrapper.classList.remove('d-none');
+                btn.innerHTML = `▼ Sembunyikan balasan`;
+            } else {
+                wrapper.classList.add('d-none');
+                const count = wrapper.children.length;
+                btn.innerHTML = `▶ Lihat ${count} balasan`;
+            }
+        }
+
+        btnCancelReply.addEventListener('click', () => {
+            activeReplyUser = null;
+            activeReplyId = null;
+            replyPreview.classList.add('d-none');
+            chatInputYt.placeholder = "Ketik pesan publik...";
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                myUsername = user.email.split('@')[0];
+                chatInputYt.disabled = false;
+                btnSendYt.disabled = false;
+                chatInputYt.placeholder = "Ketik pesan publik...";
+                charCounter.classList.remove('d-none');
+
+                if (!isListening) {
+                    isListening = true;
+
+                    onChildAdded(chatRef, (snapshot) => {
+                        if (chatLoading) chatLoading.remove();
+                        const data = snapshot.val();
+                        const currentChatId = snapshot.key;
+
+                        // PERBAIKAN 1: Bagian auto-delete klien yang bermasalah sudah dihapus sepenuhnya dari sini.
+
+                        // PERBAIKAN 2: Mengamankan konversi waktu agar tidak error saat memakai serverTimestamp()
+                        let timeString = "--:--";
+                        const chatTime = (data.timestamp && typeof data.timestamp === 'number') ? data.timestamp : Date.now();
+                        const date = new Date(chatTime);
+                        timeString = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+
+                        const isMe = data.pengirim === myUsername;
+                        const initialLetter = data.pengirim ? data.pengirim.charAt(0) : '?';
+
+                        let replyTagHtml = "";
+                        if (data.balasanKe) {
+                            replyTagHtml = `<span class="reply-tag">@${escapeHtml(data.balasanKe)}</span> `;
+                        }
+
+                        // JIKA INI SEBUAH BALASAN (CHAT ANAK)
+                        if (data.parentChatId) {
+                            const wrapper = document.getElementById('replies-wrapper-' + data.parentChatId);
+                            const toggleBtn = document.getElementById('btn-toggle-' + data.parentChatId);
+
+                            if (wrapper && toggleBtn) {
+                                const msgRow = document.createElement('div');
+                                msgRow.className = `msg-row-yt is-reply ${isMe ? 'is-me' : ''}`;
+                                msgRow.innerHTML = `
+                                    <span class="msg-time-yt">${timeString}</span>
+                                    <div class="msg-avatar-yt">${initialLetter}</div>
+                                    <div class="msg-body-yt">
+                                        <span class="msg-user-yt" onclick="setReplyTarget('${escapeHtml(data.pengirim)}', '${data.parentChatId}')">${escapeHtml(data.pengirim)}</span>${replyTagHtml}<span class="msg-text-yt">${escapeHtml(data.pesan)}</span>
+                                    </div>
+                                `;
+                                wrapper.appendChild(msgRow);
+
+                                toggleBtn.classList.remove('d-none');
+
+                                if (isMe) {
+                                    wrapper.classList.remove('d-none');
+                                }
+
+                                if (wrapper.classList.contains('d-none')) {
+                                    toggleBtn.innerHTML = `▶ Lihat ${wrapper.children.length} balasan`;
+                                } else {
+                                    toggleBtn.innerHTML = `▼ Sembunyikan balasan`;
+                                }
+
+                                if (chatBoxYt.scrollHeight - chatBoxYt.clientHeight <= chatBoxYt.scrollTop + 60 || isMe) {
+                                    chatBoxYt.scrollTop = chatBoxYt.scrollHeight;
+                                }
+                                return;
+                            }
+                        }
+                        // JIKA INI CHAT UTAMA (BUKAN BALASAN)
+                        const blockDiv = document.createElement('div');
+                        blockDiv.className = 'msg-container-block';
+                        blockDiv.id = 'block-' + currentChatId;
+
+                        blockDiv.innerHTML = `
+                            <div class="msg-row-yt ${isMe ? 'is-me' : ''}">
+                                <span class="msg-time-yt">${timeString}</span>
+                                <div class="msg-avatar-yt">${initialLetter}</div>
+                                <div class="msg-body-yt">
+                                    <span class="msg-user-yt" onclick="setReplyTarget('${escapeHtml(data.pengirim)}', '${currentChatId}')">${escapeHtml(data.pengirim)}</span>${replyTagHtml}<span class="msg-text-yt">${escapeHtml(data.pesan)}</span>
+                                </div>
+                            </div>
+                            <button id="btn-toggle-${currentChatId}" class="btn-toggle-replies d-none" onclick="toggleRepliesVisibility('${currentChatId}')">
+                                ▶ Lihat 0 balasan
+                            </button>
+                            <div id="replies-wrapper-${currentChatId}" class="replies-wrapper d-none"></div>
+                        `;
+
+                        const isAtBottom = chatBoxYt.scrollHeight - chatBoxYt.clientHeight <= chatBoxYt.scrollTop + 60;
+                        chatBoxYt.appendChild(blockDiv);
+
+                        if (isAtBottom || isMe) {
+                            chatBoxYt.scrollTop = chatBoxYt.scrollHeight;
+                        }
+                    });
+                }
+            } else {
+                chatInputYt.disabled = true;
+                btnSendYt.disabled = true;
+                chatInputYt.placeholder = "Akses Ditolak. Harap login di Beranda.";
+                if (chatLoading) {
+                    chatLoading.innerHTML = `<span class="text-danger fw-bold">⚠️ Wajib Terdaftar! Login diperlukan untuk melihat obrolan.</span>`;
+                }
+            }
+        });
+        chatInputYt.addEventListener('input', function () {
+            const len = this.value.length;
+            charCounter.textContent = `${len}/200`;
+            if (len > 200) {
+                charCounter.classList.add('text-danger');
+                btnSendYt.disabled = true;
+            } else {
+                charCounter.classList.remove('text-danger');
+                if (auth.currentUser) btnSendYt.disabled = false;
+            }
+        });
+      chatFormYt.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            if (!auth.currentUser) return;
+
+            const pesanMentah = chatInputYt.value.trim();
+            if (pesanMentah.length === 0 || pesanMentah.length > 200) return;
+
+            const pesanAman = pesanMentah.replace(/[<>"']/g, "");
+
+            const namaPengirimKustom = localStorage.getItem('savedNama') || myUsername;
+
+            // PERBAIKAN: Menambahkan 'uid' agar terbaca oleh Firebase Rules saat dihapus
+            const dataPesan = {
+                pengirim: namaPengirimKustom,
+                pesan: pesanAman,
+                uid: auth.currentUser.uid, 
+                timestamp: serverTimestamp() 
+            };
+
+            if (activeReplyUser && activeReplyId) {
+                dataPesan.balasanKe = activeReplyUser;
+                dataPesan.parentChatId = activeReplyId;
+            }
+
+            push(chatRef, dataPesan).then(() => {
+                chatInputYt.value = '';
+                charCounter.textContent = '0/200';
+
+                activeReplyUser = null;
+                activeReplyId = null;
+                replyPreview.classList.add('d-none');
+                chatInputYt.placeholder = "Ketik pesan publik...";
+            }).catch((err) => {
+                alert("Gagal mengirim obrolan: " + err.message);
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKARIA-ALN</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+            --text-color: #1f2937;
+            --border-color: rgba(229, 231, 235, 0.6);
+            --bg-hover: rgba(59, 130, 246, 0.08);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.4);
+        }
+
+        @keyframes gradientAnimation {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        body.theme-mesh {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientAnimation 15s ease infinite;
+        }
+
+        /* --- DARK MODE STYLES --- */
+        body.theme-dark {
+            background: #0f172a !important;
+            color: #f8fafc !important;
+            --text-color: #f8fafc;
+            --glass-bg: rgba(30, 41, 59, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body.theme-dark .navbar {
+            background-color: rgba(15, 23, 42, 0.85) !important;
+        }
+
+        body.theme-dark .navbar-brand,
+        body.theme-dark .nav-link {
+            color: #f8fafc !important;
+        }
+
+        body.theme-dark .search-form,
+        body.theme-dark .dropdown-results,
+        body.theme-dark .floating-window,
+        body.theme-dark .auth-box {
+            background: rgba(30, 41, 59, 0.95);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        body.theme-dark .search-input,
+        body.theme-dark .chat-input {
+            color: white;
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        body.theme-dark .result-item,
+        body.theme-dark .video-card {
+            color: #f8fafc;
+        }
+
+        body.theme-dark .video-title {
+            color: #f8fafc;
+        }
+
+        body.theme-dark .video-title:hover {
+            color: #60a5fa;
+        }
+
+        body.theme-dark .video-card .text-muted {
+            color: #94a3b8 !important;
+        }
+
+        /* --- GLOBAL STYLES --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 80px;
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .content-blur {
+            filter: blur(10px);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.7) !important;
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .search-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .search-form {
+            display: flex;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            background-color: var(--glass-bg);
+            transition: all 0.3s ease;
+        }
+
+        .search-form:focus-within {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            outline: none;
+            background: transparent;
+        }
+
+        .search-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0 16px;
+        }
+
+        .dropdown-results {
+            position: absolute;
+            top: 115%;
+            left: 0;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--glass-border);
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 9999;
+        }
+
+        .result-item {
+            display: block;
+            padding: 12px 16px;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+            font-weight: 500;
+            color: inherit;
+        }
+
+        .result-item:hover {
+            background-color: var(--bg-hover);
+            color: var(--primary-color);
+            padding-left: 20px;
+            transition: 0.2s;
+        }
+
+        .hero-box {
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .video-card {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            margin-bottom: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            gap: 15px;
+        }
+
+        .video-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .video-card>a {
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .video-thumbnail {
+            width: 130px;
+            height: 75px;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: opacity 0.2s;
+        }
+
+        .video-thumbnail:hover {
+            opacity: 0.8;
+        }
+
+        .video-info {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .video-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-decoration: none;
+            color: var(--text-color);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            line-clamp: 2;
+            overflow: hidden;
+            line-height: 1.3;
+            margin-bottom: 5px;
+        }
+
+        .video-title:hover {
+            color: var(--primary-color);
+        }
+
+        .video-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-box {
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .floating-window {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 350px;
+            border-radius: 16px;
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            animation: slideUp 0.3s ease-out;
+            transition: width 0.3s ease, height 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .window-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .window-header.upload-header {
+            background: #10b981;
+        }
+
+        .chat-messages {
+            height: 300px;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: background-color 0.3s, height 0.3s;
+        }
+
+        .chat-message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: #1e293b;
+        }
+
+        .message-sent {
+            background: var(--primary-color);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-received {
+            background: #e2e8f0;
+            color: #1e293b;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .floating-tools {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: none;
+            gap: 12px;
+            z-index: 999;
+        }
+
+        .btn-floating {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+        }
+
+        .btn-floating:hover {
+            transform: scale(1.1);
+        }
+
+        .btn-chat {
+            background-color: var(--primary-color);
+        }
+
+        .btn-upload {
+            background-color: #10b981;
+        }
+
+        input,
+        select,
+        textarea,
+        a.video-title,
+        a.result-item {
+            user-select: auto !important;
+            -webkit-user-select: auto !important;
+            pointer-events: auto !important;
+        }
+
+        @media (max-width: 768px) {
+            .floating-window {
+                width: calc(100vw - 40px) !important;
+                bottom: 85px;
+            }
+
+            .search-container {
+                max-width: 100%;
+                margin-top: 10px;
+            }
+
+            .video-card {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .video-card>a {
+                width: 100%;
+            }
+
+            .video-thumbnail {
+                width: 100%;
+                height: 160px;
+            }
+
+            .video-actions {
+                justify-content: center;
+                margin-top: 5px;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body id="bodyPage">
+
+    <div id="authOverlay" class="auth-overlay">
+        <div class="auth-box glass-panel text-center">
+            <h4 class="fw-bold mb-3">Mulai Akses</h4>
+            <p class="text-muted small mb-4">Masuk menggunakan akun Google resmi Anda untuk mengakses database.</p>
+
+            <button id="btnGoogleLogin"
+                class="btn btn-danger btn-lg w-100 fw-bold d-flex align-items-center justify-content-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-google"
+                    viewBox="0 0 16 16">
+                    <path
+                        d="M15.545 6.558a9.42 9.42 0 0 1 .139 1.626c0 2.434-.87 4.492-2.384 5.885h.002C11.978 15.292 10.158 16 8 16A8 8 0 1 1 8 0a7.689 7.689 0 0 1 5.352 2.082l-2.284 2.284A4.347 4.347 0 0 0 8 3.166c-2.087 0-3.86 1.408-4.492 3.304a4.792 4.792 0 0 0 0 3.063h.003c.635 1.893 2.405 3.301 4.492 3.301 1.078 0 2.004-.276 2.722-.764h-.003a3.702 3.702 0 0 0 1.599-2.431H8v-3.08h7.545z" />
+                </svg>
+                Masuk dengan Google
+            </button>
+        </div>
+    </div>
+
+    <div id="mainContent" class="container pt-4 content-blur">
+        <nav class="navbar navbar-expand-lg fixed-top shadow-sm">
+            <div class="container-fluid px-4">
+                <a class="navbar-brand text-primary" href="#">DATA BASE</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarMenu">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link fw-medium" href="beranda.html">Beranda</a></li>
+                        <li class="nav-item"><a class="nav-link fw-medium text-secondary" href="pengaturan.html">⚙️
+                                Pengaturan</a></li>
+                    </ul>
+
+                    <div class="search-container mx-lg-3">
+                        <form class="search-form" id="searchForm">
+                            <input type="text" id="searchInput" class="search-input" placeholder="Cari judul video..."
+                                autocomplete="off">
+                            <button type="submit" class="search-btn">🔍</button>
+                        </form>
+                        <div id="dropdownResults" class="dropdown-results">
+                            <div id="notFound" class="p-3 text-center text-muted" style="display: none;">Video tidak
+                                ditemukan.</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+                        <button id="themeToggleBtn" class="btn btn-outline-secondary rounded-circle px-2"
+                            title="Ganti Tema">🌙</button>
+                        <button id="btnKeluar" class="btn btn-danger btn-sm rounded-pill px-3">Keluar</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="row justify-content-center mt-5 pt-3">
+            <div class="col-md-10 col-lg-8">
+                <div class="hero-box glass-panel">
+                    <h2 class="fw-bold mb-2">Halo, <span id="displayNama" class="text-primary">User</span>! ✨</h2>
+                    <p class="text-secondary mb-0">Selamat datang di perpustakaan video bersama.</p>
+                </div>
+
+                <div class="glass-panel p-4">
+                    <h5 class="fw-bold border-bottom pb-2 mb-3">Koleksi Video Database</h5>
+                    <div id="dataList" class="d-flex flex-column"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="chatWindow" class="floating-window glass-panel">
+        <div class="window-header">
+            <span>💬 Obrolan Global</span>
+            <button class="btn-close btn-close-white" id="closeChatBtn"></button>
+        </div>
+        <div id="chatMessages" class="chat-messages bg-transparent"></div>
+        <form id="chatInputForm" class="p-2 border-top d-flex gap-2" style="background: var(--glass-bg);">
+            <input type="text" id="chatInput" class="form-control form-control-sm rounded-pill"
+                placeholder="Ketik pesan..." required autocomplete="off">
+            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Kirim</button>
+        </form>
+    </div>
+
+    <div id="uploadWindow" class="floating-window glass-panel" style="height: auto;">
+        <div class="window-header upload-header">
+            <span>📤 Tambah Video</span>
+            <button class="btn-close btn-close-white" id="closeUploadBtn"></button>
+        </div>
+        <form id="uploadForm" class="p-3">
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Judul Video</label>
+                <input type="text" id="videoTitleInput" class="form-control" placeholder="Contoh: Video Tutorial"
+                    required>
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-bold">Masukkan Link YouTube</label>
+                <input type="text" id="videoUrlInput" class="form-control"
+                    placeholder="Tahan lalu Tempel (Paste) link di sini..." required>
+            </div>
+            <button type="submit" id="btnSubmit" class="btn btn-danger w-100 fw-bold rounded-pill">Simpan ke
+                Database</button>
+        </form>
+    </div>
+
+    <div id="floatingTools" class="floating-tools">
+        <button class="btn-floating btn-chat" id="chatToggleBtn" title="Buka Chat">💬</button>
+        <button class="btn-floating btn-upload" id="uploadToggleBtn" title="Tambah Video">➕</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        // PERBAIKAN: Menambahkan 'serverTimestamp' untuk sinkronisasi waktu yang aman
+        import { getDatabase, ref, push, onChildAdded, onChildChanged, onChildRemoved, remove, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBy4tVdO0cszpzzdLVTyc8HLJoi1UUEbuA",
+            authDomain: "chat-56520.firebaseapp.com",
+            databaseURL: "https://chat-56520-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "chat-56520",
+            storageBucket: "chat-56520.firebasestorage.app",
+            messagingSenderId: "286193474713",
+            appId: "1:286193474713:web:8efc61cd811d147af56c08"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        const provider = new GoogleAuthProvider();
+
+        const videoRef = ref(db, 'videos');
+        const chatRef = ref(db, 'global_chats');
+
+        // Memori lokal untuk fitur live search & re-render aman
+        const allVideos = [];
+
+        function konekanFiturPengaturan() {
+            const chatBox = document.getElementById('chatMessages');
+
+            const tema = localStorage.getItem('savedTema') || 'default';
+            document.body.className = '';
+            document.body.classList.add('theme-' + tema);
+
+            if (chatBox) {
+                const bgKustom = localStorage.getItem('savedChatBg');
+                if (bgKustom) chatBox.style.backgroundColor = bgKustom;
+
+                const ukuranFont = localStorage.getItem('savedChatSize') || 'normal';
+                if (ukuranFont === 'small') chatBox.style.fontSize = '0.78rem';
+                else if (ukuranFont === 'large') chatBox.style.fontSize = '1.18rem';
+                else chatBox.style.fontSize = '0.92rem';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', konekanFiturPengaturan);
+        window.addEventListener('pageshow', konekanFiturPengaturan);
+
+        // --- GOOGLE AUTHENTICATION ---
+        const authOverlay = document.getElementById('authOverlay');
+        const mainContent = document.getElementById('mainContent');
+        const floatingTools = document.getElementById('floatingTools');
+        const btnGoogleLogin = document.getElementById('btnGoogleLogin');
+        const btnKeluar = document.getElementById('btnKeluar');
+        const displayNama = document.getElementById('displayNama');
+
+        btnGoogleLogin.addEventListener('click', () => {
+            signInWithPopup(auth, provider)
+                .then(() => alert('Selamat Datang!'))
+                .catch(err => alert('Gagal Login: ' + err.message));
+        });
+
+        btnKeluar.addEventListener('click', () => {
+            if (confirm("Apakah Anda yakin ingin keluar?")) {
+                signOut(auth).then(() => alert('Berhasil Keluar Akun.'));
+            }
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                authOverlay.classList.add('d-none');
+                mainContent.classList.remove('content-blur');
+                mainContent.style.pointerEvents = 'auto';
+                floatingTools.style.display = 'flex';
+
+                const namaKustom = localStorage.getItem('savedNama') || user.email.split('@')[0];
+                displayNama.textContent = namaKustom;
+
+                // Re-render semua kartu video saat auth siap (memastikan tombol edit/hapus terdeteksi UID-nya)
+                allVideos.forEach(video => renderVideo(video.id, video.data));
+            } else {
+                authOverlay.classList.remove('d-none');
+                mainContent.classList.add('content-blur');
+                mainContent.style.pointerEvents = 'none';
+                floatingTools.style.display = 'none';
+                document.getElementById('chatWindow').style.display = 'none';
+                document.getElementById('uploadWindow').style.display = 'none';
+            }
+            konekanFiturPengaturan();
+        });
+
+        // --- WINDOW FLOATING CONTROLLER ---
+        const chatToggleBtn = document.getElementById('chatToggleBtn');
+        const chatWindow = document.getElementById('chatWindow');
+        const closeChatBtn = document.getElementById('closeChatBtn');
+        const uploadToggleBtn = document.getElementById('uploadToggleBtn');
+        const uploadWindow = document.getElementById('uploadWindow');
+        const closeUploadBtn = document.getElementById('closeUploadBtn');
+
+        chatToggleBtn.addEventListener('click', () => {
+            const isOpening = chatWindow.style.display !== 'flex';
+            chatWindow.style.display = isOpening ? 'flex' : 'none';
+            uploadWindow.style.display = 'none';
+
+            // Auto scroll ke pesan terbaru saat dibuka
+            if (isOpening) {
+                setTimeout(() => {
+                    const chatBox = document.getElementById('chatMessages');
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                    document.getElementById('chatInput').focus();
+                }, 100);
+            }
+        });
+        closeChatBtn.addEventListener('click', () => chatWindow.style.display = 'none');
+
+        uploadToggleBtn.addEventListener('click', () => {
+            uploadWindow.style.display = (uploadWindow.style.display === 'block') ? 'none' : 'block';
+            chatWindow.style.display = 'none';
+        });
+        closeUploadBtn.addEventListener('click', () => uploadWindow.style.display = 'none');
+
+        // --- SIMPAN VIDEO BARU ---
+        const uploadForm = document.getElementById('uploadForm');
+        uploadForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!auth.currentUser) return;
+
+            const title = document.getElementById('videoTitleInput').value.trim();
+            const url = document.getElementById('videoUrlInput').value.trim();
+
+            if (title === "" || url === "") return;
+
+            const uploaderName = localStorage.getItem('savedNama') || auth.currentUser.email.split('@')[0];
+
+            push(videoRef, {
+                title: title,
+                url: url,
+                uploaderEmail: uploaderName,
+                uploaderUid: auth.currentUser.uid, // Simpan ID Unik Pengunggah untuk Validasi Keamanan
+                timestamp: Date.now()
+            }).then(() => {
+                uploadForm.reset();
+                uploadWindow.style.display = 'none';
+            }).catch(err => alert('Gagal upload video: ' + err.message));
+        });
+
+        function getYouTubeId(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        // --- RENDER DAFTAR VIDEO & SECURITY VALIDATION ---
+        function renderVideo(vId, data) {
+            const title = data.title;
+            const url = data.url;
+            const uploaderEmail = data.uploaderEmail || 'Sistem / Anonim';
+
+            // Sinkronisasi memori lokal pencarian
+            const idx = allVideos.findIndex(v => v.id === vId);
+            if (idx > -1) allVideos[idx] = { id: vId, data: data };
+            else allVideos.push({ id: vId, data: data });
+
+            const existingItem = document.getElementById(`item-${vId}`);
+            const existingSearch = document.getElementById(`search-${vId}`);
+
+            const ytId = getYouTubeId(url);
+            const thumbUrl = ytId ? `https://img.youtube.com/vi/${ytId}/mqdefault.jpg` : 'https://via.placeholder.com/130x75?text=No+Thumb';
+
+            const item = document.createElement('div');
+            item.className = 'video-card glass-panel';
+            item.id = `item-${vId}`;
+
+            // AMANKAN KUNCI EDIT/HAPUS: Membaca UID Akun Google saat ini
+            const myUid = auth.currentUser ? auth.currentUser.uid : '';
+
+            let aksiHTML = '';
+            // Hanya muncul jika UID user yang login sama dengan UID uploader video
+            if (myUid !== '' && data.uploaderUid === myUid) {
+                aksiHTML = `
+                    <button class="btn btn-sm btn-primary btn-edit" title="Ganti Nama Video">✏️</button>
+                    <button class="btn btn-sm btn-danger btn-hapus" title="Hapus Video">🗑️</button>
+                `;
+            }
+
+            item.innerHTML = `
+                <a href="tonton.html?title=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}">
+                    <img src="${thumbUrl}" class="video-thumbnail" alt="Thumbnail">
+                </a>
+                <div class="video-info">
+                    <a href="tonton.html?title=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}" class="video-title">${title}</a>
+                    <small class="text-muted" style="font-size: 0.75rem;">Diunggah: ${uploaderEmail}</small>
+                </div>
+                <div class="video-actions">
+                    ${aksiHTML}
+                </div>
+            `;
+
+            // Proses pembuatan/pembaruan elemen di DOM secara in-place
+            const dataList = document.getElementById('dataList');
+            if (existingItem) {
+                existingItem.replaceWith(item);
+            } else {
+                dataList.insertBefore(item, dataList.firstChild);
+            }
+
+            // Pasang event klik jika tombol aksi dicetak di layar
+            if (myUid !== '' && data.uploaderUid === myUid) {
+                item.querySelector('.btn-hapus').addEventListener('click', async function () {
+                    if (confirm("Apakah Anda yakin ingin MENGHAPUS video ini secara permanen?")) {
+                        try { await remove(ref(db, `videos/${vId}`)); }
+                        catch (err) { alert("Gagal menghapus: " + err.message); }
+                    }
+                });
+
+                item.querySelector('.btn-edit').addEventListener('click', async function () {
+                    const judulBaru = prompt("Ubah Nama Video:", title);
+                    if (judulBaru && judulBaru.trim() !== "" && judulBaru !== title) {
+                        try { await update(ref(db, `videos/${vId}`), { title: judulBaru.trim() }); }
+                        catch (err) { alert("Gagal rename: " + err.message); }
+                    }
+                });
+            }
+
+            const searchItem = document.createElement('a');
+            searchItem.href = `tonton.html?title=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
+            searchItem.className = 'result-item';
+            searchItem.id = `search-${vId}`;
+            searchItem.textContent = title;
+
+            const dropdownResults = document.getElementById('dropdownResults');
+            if (existingSearch) {
+                existingSearch.replaceWith(searchItem);
+            } else {
+                dropdownResults.appendChild(searchItem);
+            }
+        }
+
+        // --- REALTIME DATABASE LISTENERS ---
+        onChildAdded(videoRef, (snapshot) => {
+            renderVideo(snapshot.key, snapshot.val());
+        });
+
+        onChildChanged(videoRef, (snapshot) => {
+            renderVideo(snapshot.key, snapshot.val());
+        });
+
+        onChildRemoved(videoRef, (snapshot) => {
+            const vId = snapshot.key;
+            document.getElementById(`item-${vId}`)?.remove();
+            document.getElementById(`search-${vId}`)?.remove();
+            const idx = allVideos.findIndex(v => v.id === vId);
+            if (idx > -1) allVideos.splice(idx, 1);
+        });
+
+        // --- LIVE SEARCH CONTROLLER ---
+        const searchInput = document.getElementById('searchInput');
+        const dropdownResults = document.getElementById('dropdownResults');
+        const notFound = document.getElementById('notFound');
+
+        searchInput.addEventListener('input', () => {
+            const query = searchInput.value.toLowerCase().trim();
+            if (query === "") {
+                dropdownResults.style.display = "none";
+                return;
+            }
+
+            let adaHasil = false;
+            dropdownResults.style.display = "block";
+
+            allVideos.forEach(video => {
+                const searchEl = document.getElementById(`search-${video.id}`);
+                if (searchEl) {
+                    if (video.data.title.toLowerCase().includes(query)) {
+                        searchEl.style.display = "block";
+                        adaHasil = true;
+                    } else {
+                        searchEl.style.display = "none";
+                    }
+                }
+            });
+            notFound.style.display = adaHasil ? "none" : "block";
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-container')) {
+                dropdownResults.style.display = "none";
+            }
+        });
+
+        // --- LIVE CHAT GLOBAL ---
+        const chatInputForm = document.getElementById('chatInputForm');
+        const chatInput = document.getElementById('chatInput');
+        const chatBox = document.getElementById('chatMessages');
+
+        // Memaksa scroll ke bawah saat user mulai mengetik
+        chatInput.addEventListener('focus', () => {
+            setTimeout(() => { chatBox.scrollTop = chatBox.scrollHeight; }, 100);
+        });
+
+        chatInputForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!auth.currentUser) return;
+
+            const pesanMentah = chatInput.value.trim();
+            if (pesanMentah === "") return;
+            const pesanAman = pesanMentah.replace(/[<>"']/g, "");
+
+            const namaPengirimKustom = localStorage.getItem('savedNama') || auth.currentUser.email.split('@')[0];
+
+            // PERBAIKAN: Menggunakan serverTimestamp() demi kestabilan waktu chat
+            push(chatRef, {
+                pengirim: namaPengirimKustom,
+                pesan: pesanAman,
+                uid: auth.currentUser.uid, 
+                timestamp: serverTimestamp()
+            });
+            chatInput.value = "";
+        });
+
+        onChildAdded(chatRef, (snapshot) => {
+            const data = snapshot.val();
+            const chatId = snapshot.key;
+
+            // PERBAIKAN: Menghapus logika auto-delete/hide berbasis jam klien yang merusak tampilan chat
+            let waktu = "--:--";
+            const chatTime = (data.timestamp && typeof data.timestamp === 'number') ? data.timestamp : Date.now();
+            const date = new Date(chatTime);
+            waktu = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const myUid = auth.currentUser ? auth.currentUser.uid : '';
+            const namaSaya = localStorage.getItem('savedNama') || (auth.currentUser ? auth.currentUser.email.split('@')[0] : 'Sistem');
+
+            const isMe = (data.uid && data.uid === myUid) || (!data.uid && data.pengirim === namaSaya);
+
+            const div = document.createElement('div');
+            div.id = `chat-${chatId}`;
+            div.className = `chat-message ${isMe ? 'message-sent' : 'message-received'}`;
+
+            let btnHapusHTML = '';
+            if (isMe) {
+                btnHapusHTML = `<span class="hapus-chat-btn" style="cursor: pointer; font-size: 0.8rem; margin-left: 8px;" title="Hapus Pesan">🗑️</span>`;
+            }
+
+            div.innerHTML = `
+                <div class="chat-info">
+                    <span class="chat-time">
+                        ${waktu}
+                    </span>
+                    <span class="fw-bold ms-1 me-1">${data.pengirim || data.nama || ''}</span>
+                    ${btnHapusHTML}
+                </div>
+                <div class="mt-1">${data.pesan}</div>
+            `;
+
+            chatBox.appendChild(div);
+
+            if (isMe) {
+                div.querySelector('.hapus-chat-btn').addEventListener('click', async () => {
+                    if (confirm("Hapus pesan ini?")) {
+                        try { 
+                            // PERBAIKAN UTAMA: Mengubah path hapus dari 'chats/' ke 'global_chats/' agar tombol hapus bekerja!
+                            await remove(ref(db, `global_chats/${chatId}`)); 
+                        }
+                        catch (err) { alert("Gagal menghapus: " + err.message); }
+                    }
+                });
+            }
+
+            setTimeout(() => {
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 50);
+        });
+
+        onChildRemoved(chatRef, (snapshot) => {
+            const hapusDiv = document.getElementById(`chat-${snapshot.key}`);
+            if (hapusDiv) hapusDiv.remove();
+        });
+        
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+            let skrg = localStorage.getItem('savedTema') || 'default';
+            let baru = (skrg === 'dark') ? 'default' : 'dark';
+            localStorage.setItem('savedTema', baru);
+            konekanFiturPengaturan();
+        });
+    </script>
+</body>
+
+</html>
